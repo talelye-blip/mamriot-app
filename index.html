@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ממריאות · מעקב חניכות</title>
+<meta name="theme-color" content="#6a4fd8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ממריאות">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  html, body { margin: 0; height: 100%; background: #fff; font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif; }
+  #site { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; padding-top: env(safe-area-inset-top); box-sizing: border-box; background: #fff; }
+  #cover { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+    background: linear-gradient(135deg, #6a4fd8, #8b6cf0); color: #fff; text-align: center; padding: 24px; transition: opacity .3s; }
+  #cover.hide { opacity: 0; pointer-events: none; }
+  #cover img { width: 120px; height: 120px; border-radius: 26px; box-shadow: 0 8px 30px rgba(0,0,0,.2); }
+  #cover h1 { margin: 0; font-size: 22px; font-weight: 600; }
+  #cover p { margin: 0; max-width: 320px; line-height: 1.5; opacity: .92; }
+  .spin { width: 28px; height: 28px; border: 3px solid rgba(255,255,255,.35); border-top-color: #fff; border-radius: 50%; animation: s 0.9s linear infinite; }
+  @keyframes s { to { transform: rotate(360deg); } }
+  #login { display: none; flex-direction: column; gap: 10px; align-items: center; }
+  #login a, #login button { font: inherit; font-size: 17px; border: 0; border-radius: 12px; padding: 12px 26px; cursor: pointer; text-decoration: none; }
+  #login a { background: #fff; color: #4a32b8; font-weight: 600; }
+  #login button { background: transparent; color: #fff; text-decoration: underline; padding: 6px; }
+</style>
+</head>
+<body>
+<iframe id="site" title="מעקב חניכות" allow="clipboard-write"></iframe>
+<div id="cover">
+  <img src="icon-512.png" alt="">
+  <h1>מעקב חניכות</h1>
+  <div class="spin" id="spin"></div>
+  <div id="login">
+    <p>צריך להתחבר עם חשבון ה-Google של cyber.org.il</p>
+    <a id="go">כניסה לאתר</a>
+    <button id="retry" type="button">לנסות שוב</button>
+  </div>
+</div>
+<script>
+  const SITE = 'https://script.google.com/a/macros/cyber.org.il/s/AKfycbwJc7qbYFN8Dn4Xk_psIU2GlktiRIdVlgEu1swf_XhHgvJatyODtm0e9Km0NmWmKCbO/exec';
+  const frame = document.getElementById('site'), cover = document.getElementById('cover');
+  const login = document.getElementById('login'), spin = document.getElementById('spin');
+  document.getElementById('go').href = SITE;
+  let ready = false, timer = null;
+  // האתר שולח "mamriot-ready" כשהוא נטען בתוך האפליקציה
+  addEventListener('message', (e) => {
+    if (e.data === 'mamriot-ready' && /(^|\.)google(usercontent)?\.com$/.test(new URL(e.origin).hostname)) {
+      ready = true; clearTimeout(timer); cover.classList.add('hide');
+    }
+  });
+  function load() {
+    ready = false; cover.classList.remove('hide'); login.style.display = 'none'; spin.style.display = '';
+    frame.src = SITE;
+    // אם האתר לא נטען (בדרך כלל: לא מחוברים ל-Google בתוך האפליקציה) - מציגים כפתור כניסה
+    clearTimeout(timer);
+    timer = setTimeout(() => { if (!ready) { spin.style.display = 'none'; login.style.display = 'flex'; } }, 15000);
+  }
+  document.getElementById('retry').onclick = load;
+  load();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
